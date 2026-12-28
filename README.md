@@ -19,7 +19,7 @@ Most calculations use base R; `data.table`, `dplyr`, `pracma`, `cubature`, and `
 scripts/   R analysis and figure scripts
 data/      input data (NHANES .xpt files, parameter grid)
 tables/    derived result tables (CSV)
-figures/   canonical figures (PNG, English and Russian, 300 dpi)
+figures/   canonical figures (PNG, English, 300 dpi)
 ```
 
 ## Files
@@ -34,7 +34,7 @@ figures/   canonical figures (PNG, English and Russian, 300 dpi)
 | `scripts/calc_mu_budget.R` | Practical uncertainty-budget calculator: budget decomposition, `gamma(kappa, alpha)`, `kappa`, `T_cal*`, and a bias-threshold recommendation |
 | `scripts/nhanes_clinical_analytical.R` | Analytical (seed-free) clinical-reclassification calculation on NHANES 2017–March 2020 |
 | `scripts/empirical_projection.R` | Projection of published percentage-based verification data onto the risk framework |
-| `scripts/figures.R` | Builds the four canonical figures in English and Russian at 300 dpi |
+| `scripts/figures.R` | Builds the four canonical figures in English at 300 dpi |
 
 ### Data
 
@@ -59,10 +59,10 @@ figures/   canonical figures (PNG, English and Russian, 300 dpi)
 
 | File | Description |
 |---|---|
-| `figures/fig1_risk_within_cycle_{en,ru}.png` | Figure 1: risk and drift within a calibration cycle (sodium, problematic profile) |
-| `figures/fig2_nomogram_{en,ru}.png` | Figure 2: coupling nomogram, peak risk `R_peak(kappa, U/TE_a)` |
-| `figures/fig3_risk_five_analytes_{en,ru}.png` | Figure 3: risk trajectories for the five problematic profiles |
-| `figures/fig4_nhanes_misclassification_{en,ru}.png` | Figure 4: analytical NHANES reclassification curves |
+| `figures/fig1_risk_within_cycle_en.png` | Figure 1: risk and drift within a calibration cycle (sodium, problematic profile) |
+| `figures/fig2_nomogram_en.png` | Figure 2: coupling nomogram, peak risk `R_peak(kappa, U/TE_a)` |
+| `figures/fig3_risk_five_analytes_en.png` | Figure 3: risk trajectories for the five problematic profiles |
+| `figures/fig4_nhanes_misclassification_en.png` | Figure 4: analytical NHANES reclassification curves |
 
 ## Data
 
@@ -85,7 +85,7 @@ Rscript scripts/figures.R
 
 `sim_drift_mc.R` accepts command-line options such as `--years=`, `--pat=`, `--seed=`, and `--no-mode-checks`; a full run with the default production settings takes roughly one minute. Inputs are read from `data/`; derived tables are written to `tables/` and figures to `figures/`.
 
-`nhanes_clinical_analytical.R` reads `data/params_analytes.csv` and the cached NHANES files in `data/nhanes_2017_2020/`, and writes `tables/nhanes_clinical_analytical_results.csv` plus a diagnostic figure. `figures.R` reads the derived tables and writes the eight canonical PNGs in `figures/`; it also copies them to `imrad/submission/figures/` when that local, Git-ignored submission folder exists.
+`nhanes_clinical_analytical.R` reads `data/params_analytes.csv` and the cached NHANES files in `data/nhanes_2017_2020/`, and writes `tables/nhanes_clinical_analytical_results.csv` plus a diagnostic figure. `figures.R` reads the derived tables and writes the four canonical PNGs in `figures/`; it also copies them to `imrad/submission/figures/` when that local, Git-ignored submission folder exists.
 
 Diagnostic files not part of the canonical figure set (`figures/fig_drift_risk.png`, `figures/fig_clinical_misclassification_analytical.png`) are regenerated as side outputs and are ignored by Git.
 

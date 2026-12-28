@@ -1,17 +1,17 @@
 #!/usr/bin/env Rscript
 # ============================================================================
-# figures.R  -- build manuscript figures 1-4 in English and Russian
+# figures.R  -- build manuscript figures 1-4 in English (CCLM)
 #
 # Outputs (300 dpi PNG):
-#   fig1_risk_within_cycle_{en,ru}.png  - sodium problematic: risk and drift
-#                                          within a calibration cycle (analytic
-#                                          + Monte Carlo daily profile)
-#   fig2_nomogram_{en,ru}.png           - minimax peak risk R_peak vs
-#                                          kappa and U/TE_a = 2u_c/TE_a
-#   fig3_risk_five_analytes_{en,ru}.png - risk trajectories for the five
-#                                          "problematic" profiles
-#   fig4_nhanes_misclassification_{en,ru}.png - analytic NHANES
-#                                          misclassification (N = 7,872)
+#   fig1_risk_within_cycle_en.png  - sodium problematic: risk and drift
+#                                    within a calibration cycle (analytic
+#                                    + Monte Carlo daily profile)
+#   fig2_nomogram_en.png           - minimax peak risk R_peak vs
+#                                    kappa and U/TE_a = 2u_c/TE_a
+#   fig3_risk_five_analytes_en.png - risk trajectories for the five
+#                                    "problematic" profiles
+#   fig4_nhanes_misclassification_en.png - analytic NHANES
+#                                    misclassification (N = 7,872)
 # ============================================================================
 suppressPackageStartupMessages(library(ggplot2))
 
@@ -211,7 +211,7 @@ make_fig4 <- function(lang) {
          width = 9.2, height = 6.4, dpi = 300, bg = "white")
 }
 
-for (lang in c("en", "ru")) {
+for (lang in "en") {
   make_fig1(lang)
   make_fig2(lang)
   make_fig3(lang)
@@ -224,10 +224,10 @@ for (lang in c("en", "ru")) {
 submission_fig_dir <- file.path(.project_root(), "imrad", "submission", "figures")
 dir.create(submission_fig_dir, recursive = TRUE, showWarnings = FALSE)
 figure_files <- c(
-  "fig1_risk_within_cycle_en.png", "fig1_risk_within_cycle_ru.png",
-  "fig2_nomogram_en.png", "fig2_nomogram_ru.png",
-  "fig3_risk_five_analytes_en.png", "fig3_risk_five_analytes_ru.png",
-  "fig4_nhanes_misclassification_en.png", "fig4_nhanes_misclassification_ru.png"
+  "fig1_risk_within_cycle_en.png",
+  "fig2_nomogram_en.png",
+  "fig3_risk_five_analytes_en.png",
+  "fig4_nhanes_misclassification_en.png"
 )
 for (f in figure_files) {
   ok <- file.copy(.figure_path(f), file.path(submission_fig_dir, f),
