@@ -1,0 +1,14 @@
+# Manuscript and internal drafting materials (kept out of the public repository)
+/imrad/
+
+# Regenerated diagnostic figures (not part of the tracked figure set)
+fig_drift_risk.png
+fig_clinical_misclassification_analytical.png
+
+# R / OS temporary files
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store
+Thumbs.db
+~$*

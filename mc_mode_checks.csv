@@ -1,0 +1,3 @@
+"analyte","scenario","drift_mode","kappa","u_Rw_est","u_c_est","R_peak_empirical","R_peak_analytical","R_mean_empirical","R_mean_analytical","U_over_TEa","blind_spot_flag"
+"Sodium (Na)","problematic","diffusion",0.52,0.346925350502028,0.370487797062472,0.00777869105106339,0.00709069268431305,0.00341967123287671,0.00327870725663269,0.673614176477222,FALSE
+"Sodium (Na)","problematic","jump",0.52,0.347173951085556,0.370725662926518,0.00820302065139217,0.00857634026044269,0.00398631506849315,0.00405094312715039,0.674046659866396,FALSE
