@@ -109,6 +109,7 @@ make_fig2 <- function(lang) {
     geom_raster() +
     geom_contour(aes(z = risk), breaks = 0.05, colour = "black", linewidth = 0.6) +
     geom_hline(yintercept = 1, linetype = "dashed", colour = "grey20", linewidth = 0.45) +
+    scale_y_continuous(breaks = c(0.2, 0.4, 0.6, 0.8, 1.0)) +
     scale_fill_gradientn(colors = c("#2166ac", "#67a9cf", "#f7f7f7", "#ef8a62", "#b2182b"),
                          limits = c(0, 1), name = bquote("Peak risk " * R[peak])) +
     labs(
