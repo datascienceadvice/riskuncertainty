@@ -173,12 +173,6 @@ make_fig3 <- function(lang) {
     labs(
       title = D("Patient risk within the calibration cycle (five problematic profiles)",
                 "Динамика риска пациента внутри калибровочного цикла (пять проблемных профилей)"),
-      subtitle = bquote(atop(
-        R * "(" * t * " | " * beta * t * ")" * " = 1 - " * Phi *
-          "((" * TE[a] * " - " * beta * t * ")/" * sigma[tot] * ")" * " + " *
-          Phi * "((" * "-" * TE[a] * " - " * beta * t * ")/" * sigma[tot] * ")",
-        sigma[tot] * " = " * sqrt(sigma[rep]^2 + u[cal]^2 + sigma[lot]^2)
-      )),
       x = bquote("Normalised time in cycle " * t * "/" * T[cal]),
       y = bquote("Risk " * P * "(" * "|" * E * "|" * " > " * TE[a] * ")")
     ) +
@@ -188,29 +182,35 @@ make_fig3 <- function(lang) {
 
   legend <- ggplot() +
     xlim(0, 1) + ylim(0, 1) +
-    annotate("text", x = 0.04, y = 0.97, hjust = 0, fontface = "bold", size = 2.9,
+    annotate("text", x = 0.04, y = 0.98, hjust = 0, fontface = "bold", size = 2.9,
              label = "Legend and notes") +
-    annotate("segment", x = 0.04, xend = 0.19, y = 0.86, yend = 0.86,
+    annotate("text", x = 0.04, y = 0.88, hjust = 0, size = 2.6,
+             label = expression(R * "(" * t * " | " * beta * t * ")" * " = 1 - " * Phi *
+                                  "((" * TE[a] * " - " * beta * t * ")/" * sigma[tot] * ")" * " + " *
+                                  Phi * "((" * "-" * TE[a] * " - " * beta * t * ")/" * sigma[tot] * ")")) +
+    annotate("text", x = 0.04, y = 0.78, hjust = 0, size = 2.6,
+             label = expression(sigma[tot] * " = " * sqrt(sigma[rep]^2 + u[cal]^2 + sigma[lot]^2))) +
+    annotate("segment", x = 0.04, xend = 0.19, y = 0.67, yend = 0.67,
              colour = "#1f618d", linewidth = 0.9) +
-    annotate("text", x = 0.23, y = 0.86, hjust = 0, size = 2.7,
+    annotate("text", x = 0.23, y = 0.67, hjust = 0, size = 2.6,
              label = expression("Risk trajectory " * R * "(" * t * " | " * beta * t * ")")) +
-    annotate("segment", x = 0.04, xend = 0.19, y = 0.75, yend = 0.75,
+    annotate("segment", x = 0.04, xend = 0.19, y = 0.56, yend = 0.56,
              linetype = "dashed", colour = "grey25", linewidth = 0.45) +
-    annotate("text", x = 0.23, y = 0.75, hjust = 0, size = 2.7,
+    annotate("text", x = 0.23, y = 0.56, hjust = 0, size = 2.6,
              label = expression("5% threshold (" * alpha * " = 0.05)")) +
-    annotate("segment", x = 0.115, xend = 0.115, y = 0.60, yend = 0.70,
+    annotate("segment", x = 0.115, xend = 0.115, y = 0.43, yend = 0.51,
              linetype = "dashed", colour = "#c0392b", linewidth = 0.45) +
-    annotate("text", x = 0.23, y = 0.65, hjust = 0, size = 2.7,
+    annotate("text", x = 0.23, y = 0.47, hjust = 0, size = 2.6,
              label = expression(T[cal]^"*" * "/" * T[cal] * " at " * R[peak] * " = 0.05")) +
-    annotate("text", x = 0.04, y = 0.46, hjust = 0, size = 2.7,
+    annotate("text", x = 0.04, y = 0.32, hjust = 0, size = 2.6,
              label = "Peak risk 6.3-12.8% exceeds 5% in all profiles,") +
-    annotate("text", x = 0.04, y = 0.36, hjust = 0, size = 2.7,
+    annotate("text", x = 0.04, y = 0.22, hjust = 0, size = 2.6,
              label = expression("although " * U * " = 2" * u[c] * " \u2264 " *
                                   TE[a] * " formally holds.")) +
     theme_void() +
     theme(plot.background = element_rect(fill = "white", colour = "grey75", linewidth = 0.3))
   p <- p + inset_element(legend, left = 0.53, bottom = 0.02, right = 0.99,
-                         top = 0.33, align_to = "panel")
+                         top = 0.28, align_to = "panel")
   ggsave(.figure_path(sprintf("fig3_risk_five_analytes_%s.png", lang)), p,
          width = 9.6, height = 7.6, dpi = 300, bg = "white")
 }
