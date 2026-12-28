@@ -94,4 +94,5 @@ Diagnostic files not part of the canonical figure set (`figures/fig_drift_risk.p
 
 - All analytical and Monte Carlo steps are deterministic given the documented parameter inputs and fixed seeds; the scripts reproduce the CSV outputs in this repository.
 - The repository is limited to code, data, derived results, and generated figures. No personal or affiliation metadata is stored in the tracked files.
+- All repository files, code comments, and generated outputs are maintained in English.
 - The code writes scientific notation with decimal points in CSV outputs; the R default locale must use `.` as the decimal separator for reproducible formatting.

@@ -12,7 +12,7 @@
 #     solving max_t R(t) = alpha for u_c in the least-favourable pure-drift
 #     envelope (math_framework.md, equation 40);
 #   * computes the optimal recalibration interval T_cal* with uniroot();
-#   * returns a short Russian recommendation.
+#   * returns a short English recommendation.
 #
 # Units: all analytical components are in percentage points (%); drift_beta is
 # in %/day for drift_mode = "linear" and is converted to an equivalent
@@ -281,7 +281,7 @@ source(file.path(.script_dir(), "_paths.R"))
 
 # Large enough positive systematic shift that R(shift) = alpha_target with a
 # normal residual standard deviation sigma_tot.  Used as a practical bias
-# control threshold in the returned Russian recommendation.
+# control threshold in the returned English recommendation.
 .delta_critical <- function(sigma_tot, TEa, alpha_target) {
   baseline <- .risk_normal(0, sigma_tot, TEa)
   if (baseline >= alpha_target) return(0)
@@ -445,21 +445,21 @@ calc_mu_budget <- function(u_cal, sigma_rep, sigma_lot, TE_a, drift_beta,
     stringsAsFactors = FALSE
   )
 
-  # ---- Short Russian recommendation, valid UTF-8 --------------------------
+  # ---- Short English recommendation, valid UTF-8 --------------------------
   baseline_risk <- .risk_normal(0, sigma_tot, TE_a)
   if (is.infinite(T_star)) {
     recommendation <- sprintf(
-      "Перекалибровка по риску не требуется: стационарный риск %.2f%% не превышает целевые %.1f%%; контрольный порог смещения %.2f%%.",
+      "Recalibration not required by risk: steady-state risk %.2f%% does not exceed the target %.1f%%; QC bias threshold %.2f%%.",
       100 * baseline_risk, 100 * alpha_target, bias_threshold
     )
   } else if (T_star == 0) {
     recommendation <- sprintf(
-      "Немедленная перекалибровка: риск уже при T=0 равен %.2f%% (цель %.1f%%); контрольный порог смещения %.2f%%.",
+      "Immediate recalibration: risk is already %.2f%% at T=0 (target %.1f%%); QC bias threshold %.2f%%.",
       100 * baseline_risk, 100 * alpha_target, bias_threshold
     )
   } else {
     recommendation <- sprintf(
-      "Перекалибровывать каждые %.0f дн.; контрольный порог смещения %.2f%%.",
+      "Recalibrate every %.0f days; QC bias threshold %.2f%%.",
       T_star, bias_threshold
     )
   }

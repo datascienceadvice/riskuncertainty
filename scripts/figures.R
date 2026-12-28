@@ -36,7 +36,6 @@ risk_fun <- function(B, TEa, s) 1 - pnorm((TEa - B) / s) + pnorm((-TEa - B) / s)
 
 # ---------------------------------------------------------------- figure 1 ---
 make_fig1 <- function(lang) {
-  D <- function(en, ru) if (lang == "ru") ru else en
   prof <- read.csv(.table_path("mc_sodium_profile.csv"))
   mcres <- read.csv(.table_path("mc_results.csv"), stringsAsFactors = FALSE)
   na <- prob[prob$analyte == "Sodium (Na)", , drop = FALSE]
@@ -51,17 +50,17 @@ make_fig1 <- function(lang) {
   panel_b <- "B.~Drift~D*(s)*', % (vs '~phantom()%+-%TE[a]*')'"
   df <- rbind(
     data.frame(panel = panel_a, phase = phase, value = risk_fun(beta * phase, TEa, stot),
-               series = D("Analytical", "Аналитическая")),
+               series = "Analytical"),
     data.frame(panel = panel_a, phase = prof$phase, value = prof$risk,
-               series = D("MC daily mean", "МК среднее за сутки")),
+               series = "MC daily mean"),
     data.frame(panel = panel_b, phase = phase, value = beta * phase,
-               series = D("Analytical", "Аналитическая"))
+               series = "Analytical")
   )
   df$panel <- factor(df$panel, levels = c(panel_a, panel_b))
   p <- ggplot(df, aes(x = phase, y = value, colour = series)) +
-    geom_line(data = df[df$series != D("MC daily mean", "МК среднее за сутки"), ],
+    geom_line(data = df[df$series != "MC daily mean", ],
               linewidth = 0.85) +
-    geom_point(data = df[df$series == D("MC daily mean", "МК среднее за сутки"), ],
+    geom_point(data = df[df$series == "MC daily mean", ],
                size = 1.3, alpha = 0.85) +
     geom_point(data = data.frame(panel = factor(panel_a, levels = levels(df$panel)),
                                  phase = Tn, value = peak_val),
@@ -99,7 +98,6 @@ make_fig1 <- function(lang) {
 
 # ---------------------------------------------------------------- figure 2 ---
 make_fig2 <- function(lang) {
-  D <- function(en, ru) if (lang == "ru") ru else en
   kappa <- seq(0.001, 0.95, length.out = 240)
   y <- seq(0.15, 1.10, length.out = 240)   # y = U/TE_a = 2u_c/TE_a
   g <- expand.grid(kappa = kappa, y = y)
@@ -107,7 +105,6 @@ make_fig2 <- function(lang) {
   z <- 1 - pnorm((tea_over_uc - sqrt(12 * g$kappa)) / sqrt(1 - g$kappa)) +
     pnorm((-tea_over_uc - sqrt(12 * g$kappa)) / sqrt(1 - g$kappa))
   g$risk <- z
-  br <- D("A. Risk boundary 5%", "A. Граница риска 5%")
   p <- ggplot(g, aes(x = kappa, y = y, fill = risk)) +
     geom_raster() +
     geom_contour(aes(z = risk), breaks = 0.05, colour = "black", linewidth = 0.6) +
@@ -139,9 +136,6 @@ make_fig2 <- function(lang) {
 
 # ---------------------------------------------------------------- figure 3 ---
 make_fig3 <- function(lang) {
-  D <- function(en, ru) if (lang == "ru") ru else en
-  nm_ru <- c("Sodium (Na)" = "Натрий (Na)", "Creatinine" = "Креатинин",
-             "HbA1c" = "HbA1c", "ALT" = "АЛТ", "TSH" = "ТТГ")
   dfs <- list()
   for (i in seq_len(nrow(prob))) {
     r <- prob[i, ]
@@ -152,7 +146,7 @@ make_fig3 <- function(lang) {
     f <- function(x) risk_fun(r$drift_beta * x, r$TE_a, stot) - 0.05
     Tstar <- NA_real_
     if (f(0) < 0) Tstar <- uniroot(f, c(0, max(r$T_cal, 1) * 5), tol = 1e-10)$root
-    lab <- if (lang == "ru") nm_ru[[r$analyte]] else r$analyte
+    lab <- r$analyte
     dfs[[i]] <- data.frame(analyte = lab, t = t, risk = rk,
                            tstar = Tstar, Tcal = r$T_cal,
                            stringsAsFactors = FALSE)
@@ -171,8 +165,7 @@ make_fig3 <- function(lang) {
     facet_wrap(~analyte, ncol = 2, scales = "free_y") +
     scale_x_continuous(limits = c(0, 1), breaks = c(0, 0.25, 0.5, 0.75, 1)) +
     labs(
-      title = D("Patient risk within the calibration cycle (five problematic profiles)",
-                "Динамика риска пациента внутри калибровочного цикла (пять проблемных профилей)"),
+      title = "Patient risk within the calibration cycle (five problematic profiles)",
       x = bquote("Normalised time in cycle " * t * "/" * T[cal]),
       y = bquote("Risk " * P * "(" * "|" * E * "|" * " > " * TE[a] * ")")
     ) +
@@ -217,7 +210,6 @@ make_fig3 <- function(lang) {
 
 # ---------------------------------------------------------------- figure 4 ---
 make_fig4 <- function(lang) {
-  D <- function(en, ru) if (lang == "ru") ru else en
   dat <- read.csv(.table_path("nhanes_clinical_analytical_results.csv"), stringsAsFactors = FALSE)
   dat$series <- ifelse(dat$analyte == "HbA1c",
                        ifelse(abs(dat$threshold - 5.7) < 1e-6, "HbA1c-prediabetes", "HbA1c-diabetes"),
@@ -225,11 +217,8 @@ make_fig4 <- function(lang) {
   lev <- c("HbA1c-prediabetes", "HbA1c-diabetes", "eGFR-60", "eGFR-90")
   lab_en <- c("HbA1c-prediabetes" = "HbA1c-prediabetes", "HbA1c-diabetes" = "HbA1c-diabetes",
               "eGFR-60" = "eGFR-60", "eGFR-90" = "eGFR-90")
-  lab_ru <- c("HbA1c-prediabetes" = "HbA1c-\u043f\u0440\u0435\u0434\u0438\u0430\u0431\u0435\u0442",
-              "HbA1c-diabetes" = "HbA1c-\u0434\u0438\u0430\u0431\u0435\u0442",
-              "eGFR-60" = "\u0421\u041a\u0424-60", "eGFR-90" = "\u0421\u041a\u0424-90")
   dat$series <- factor(dat$series, levels = lev)
-  labs_ser <- if (lang == "ru") lab_ru else lab_en
+  labs_ser <- lab_en
   p <- ggplot(dat, aes(x = day, y = pct_misclassified, colour = series)) +
     geom_hline(yintercept = 5, linetype = "dashed", colour = "grey25", linewidth = 0.45) +
     geom_line(linewidth = 0.9) +
@@ -238,13 +227,11 @@ make_fig4 <- function(lang) {
     scale_x_continuous(breaks = seq(0, 180, by = 30), expand = expansion(mult = c(0.01, 0.01))) +
     scale_y_continuous(labels = function(x) paste0(x, "%"), expand = expansion(mult = c(0, 0.08))) +
     labs(
-      title = D("Clinical misclassification from calibration drift (analytical)",
-                "\u041a\u043b\u0438\u043d\u0438\u0447\u0435\u0441\u043a\u0430\u044f \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0441\u0441\u0438\u0444\u0438\u043a\u0430\u0446\u0438\u044f \u0432\u0441\u043b\u0435\u0434\u0441\u0442\u0432\u0438\u0435 \u043a\u0430\u043b\u0438\u0431\u0440\u043e\u0432\u043e\u0447\u043d\u043e\u0433\u043e \u0434\u0440\u0435\u0439\u0444\u0430 (\u0430\u043d\u0430\u043b\u0438\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u0440\u0430\u0441\u0447\u0451\u0442)"),
-      subtitle = D("Real NHANES 2017-March 2020 (unweighted); N = 7,872; problematic scenario.\nSeed-free analytic calculation.",
-                   "\u0420\u0435\u0430\u043b\u044c\u043d\u044b\u0435 NHANES 2017\u2013\u043c\u0430\u0440\u0442 2020 (\u0431\u0435\u0437 \u0432\u0435\u0441\u043e\u0432); N = 7\u00a0872; \u043f\u0440\u043e\u0431\u043b\u0435\u043c\u043d\u044b\u0439 \u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439.\n\u0410\u043d\u0430\u043b\u0438\u0442\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u0440\u0430\u0441\u0447\u0451\u0442 \u0431\u0435\u0437 \u0433\u0435\u043d\u0435\u0440\u0430\u0442\u043e\u0440\u0430 \u0441\u043b\u0443\u0447\u0430\u0439\u043d\u044b\u0445 \u0447\u0438\u0441\u0435\u043b."),
-      x = D("Day within calibration cycle", "\u0414\u0435\u043d\u044c \u0432\u043d\u0443\u0442\u0440\u0438 \u043a\u0430\u043b\u0438\u0431\u0440\u043e\u0432\u043e\u0447\u043d\u043e\u0433\u043e \u0446\u0438\u043a\u043b\u0430"),
-      y = D("Patients misclassified (%)", "\u0414\u043e\u043b\u044f \u043f\u0435\u0440\u0435\u043a\u043b\u0430\u0441\u0441\u0438\u0444\u0438\u0446\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0445 \u043f\u0430\u0446\u0438\u0435\u043d\u0442\u043e\u0432 (%)"),
-      colour = D("Clinical threshold", "\u041a\u043b\u0438\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0439 \u043f\u043e\u0440\u043e\u0433")
+      title = "Clinical misclassification from calibration drift (analytical)",
+      subtitle = "Real NHANES 2017-March 2020 (unweighted); N = 7,872; problematic scenario.\nSeed-free analytic calculation.",
+      x = "Day within calibration cycle",
+      y = "Patients misclassified (%)",
+      colour = "Clinical threshold"
     ) +
     theme_bw(base_size = 11) +
     theme(legend.position = "bottom", legend.title = element_text(face = "bold"),
