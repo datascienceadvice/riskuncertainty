@@ -13,7 +13,10 @@
 #   fig4_nhanes_misclassification_en.png - analytic NHANES
 #                                    misclassification (N = 7,872)
 # ============================================================================
-suppressPackageStartupMessages(library(ggplot2))
+suppressPackageStartupMessages({
+  library(ggplot2)
+  library(patchwork)
+})
 
 .script_dir <- function() {
   a <- commandArgs(trailingOnly = FALSE)
@@ -44,8 +47,8 @@ make_fig1 <- function(lang) {
   peak_val <- peak_row$R_peak_empirical[[1L]]
 
   phase <- seq(0, Tn, length.out = 401)
-  panel_a <- D("A. Risk P(|E| > TE_a)", "A. Риск P(|E| > TE_a)")
-  panel_b <- D("B. Drift D(s), % (vs \u00b1TE_a)", "B. Дрейф D(s), % (и \u00b1TE_a)")
+  panel_a <- "A.~Risk~P*'('*'|'*E*'|'*' > '*TE[a]*')'"
+  panel_b <- "B.~Drift~D*(s)*', % (vs '~phantom()%+-%TE[a]*')'"
   df <- rbind(
     data.frame(panel = panel_a, phase = phase, value = risk_fun(beta * phase, TEa, stot),
                series = D("Analytical", "Аналитическая")),
@@ -67,18 +70,25 @@ make_fig1 <- function(lang) {
     geom_hline(yintercept = 0.05, linetype = "dashed", colour = "grey45") +
     geom_hline(data = data.frame(panel = panel_b, y = c(TEa, -TEa)),
                aes(yintercept = y), inherit.aes = FALSE, linetype = "dashed", colour = "grey45") +
-    facet_wrap(~panel, ncol = 1, scales = "free_y") +
+    facet_wrap(~panel, ncol = 1, scales = "free_y", labeller = label_parsed) +
     labs(
-      title = D(sprintf("Sodium (Na), problematic scenario: patient risk before recalibration"),
-                "Натрий (Na), проблемный сценарий: риск пациента до перекалибровки"),
-      subtitle = D(sprintf("Linear drift beta = %.4f %%/day, T_cal = %d days, TE_a = %.2f%%, alpha_crit = 0.05;\nMC: 1600 virtual years, 50 patients/day", beta, Tn, TEa),
-                    sprintf("Линейный дрейф \u03b2 = %.4f %%/сут, T_cal = %d сут, TE_a = %.2f%%, \u03b1_crit = 0,05;\nМонте-Карло: 1600 виртуальных лет, 50 пациентов/сут", beta, Tn, TEa)),
-      x = D("Day within calibration cycle (phase s, days)", "День внутри калибровочного цикла (фаза s, сут)"),
+      title = "Sodium (Na), problematic scenario: patient risk before recalibration",
+      subtitle = bquote(atop(
+        "Linear drift " * beta * " = " * .(sprintf("%.4f", beta)) * " %/day, " *
+          T[cal] * " = " * .(Tn) * " days, " * TE[a] * " = " * .(sprintf("%.2f", TEa)) *
+          "%, " * alpha[crit] * " = 0.05;",
+        "MC: 1600 virtual years, 50 patients/day"
+      )),
+      x = bquote("Day within calibration cycle (phase " * s * ", days)"),
       y = NULL,
       colour = NULL,
-      caption = D(
-        "Upper: analytical R(t | beta*t) and Monte Carlo daily mean risk. Lower: drift D(s)=beta*s and +/-TE_a.\nMC end-of-cycle point = boundary immediately before recalibration (s=T_cal).",
-        "Верхняя панель: аналитическая R(t | \u03b2t) и средний суточный риск Монте-Карло. Нижняя: дрейф D(s)=\u03b2s и \u00b1TE_a.\nТочка МК конца цикла \u2014 граница непосредственно перед перекалибровкой (s=T_cal).")
+      caption = bquote(atop(
+        "Upper: analytical " * R * "(" * t * " | " * beta * t * ")" *
+          " and Monte Carlo daily mean risk. Lower: drift " * D * "(" * s * ") = " *
+          beta * s * " and " * "\u00b1" * TE[a] * ".",
+        "MC end-of-cycle point = boundary immediately before recalibration (" *
+          s * " = " * T[cal] * ")."
+      ))
     ) +
     theme_bw(base_size = 11) +
     theme(legend.position = "bottom", strip.text = element_text(face = "bold"),
@@ -103,18 +113,23 @@ make_fig2 <- function(lang) {
     geom_contour(aes(z = risk), breaks = 0.05, colour = "black", linewidth = 0.6) +
     geom_hline(yintercept = 1, linetype = "dashed", colour = "grey20", linewidth = 0.45) +
     scale_fill_gradientn(colors = c("#2166ac", "#67a9cf", "#f7f7f7", "#ef8a62", "#b2182b"),
-                         limits = c(0, 1), name = D("Peak risk R_peak", "Пиковый риск R_peak")) +
+                         limits = c(0, 1), name = bquote("Peak risk " * R[peak])) +
     labs(
-      title = D("Coupling nomogram: peak risk R_peak(kappa, U/TE_a)",
-                "Номограмма сопряжения: пиковый риск R_peak(\u03ba, U/TE_a)"),
-      subtitle = D("Minimax configuration: all structured variance is directional linear drift, u_bias = 0",
-                   "Минимаксная конфигурация: вся структурированная дисперсия \u2014 направленный линейный дрейф, u_bias = 0"),
-      x = D("Structured-variance fraction kappa = v_D / u_Rw^2",
-            "Доля структурированной дисперсии \u03ba = v_D / u_Rw\u00b2"),
-      y = D("U/TE_a = 2u_c/TE_a", "U/TE_a = 2u_c/TE_a"),
-      caption = D(
-        "Black curve: R_peak = 0.05 boundary (area below-left is acceptable by the risk criterion).\nDashed line at U = TE_a: passes at kappa = 0 (R = 4.55%) but loses safety as kappa grows.\nThe gamma(kappa) curve peaks at kappa* = 12/(12+z^2_0.95) = 0.816 because residual noise sqrt(1-kappa) shrinks.",
-        "Чёрная линия \u2014 граница R_peak = 0,05 (область ниже-левее допустима по критерию риска).\nШтриховая линия U = TE_a: при \u03ba = 0 проходит (R = 4,55%), но с ростом \u03ba теряет безопасность.\nКривая \u03b3(\u03ba) достигает максимума при \u03ba* = 12/(12+z\u00b2_0,95) = 0,816, поскольку остаточный шум sqrt(1\u2212\u03ba) вырождается.")
+      title = bquote("Coupling nomogram: peak risk " * R[peak] * "(" * kappa * ", " *
+                       U * "/" * TE[a] * ")"),
+      subtitle = bquote("Minimax configuration: all structured variance is directional linear drift, " *
+                          u[bias] * " = 0"),
+      x = bquote("Structured-variance fraction " * kappa * " = " * v[D] * "/" * u[Rw]^2),
+      y = bquote(U * "/" * TE[a] * " = 2" * u[c] * "/" * TE[a]),
+      caption = bquote(atop(
+        atop(
+          "Black curve: " * R[peak] * " = 0.05 boundary (area below-left is acceptable by the risk criterion).",
+          "Dashed line at " * U * " = " * TE[a] * ": passes at " * kappa * " = 0 (R = 4.55%) but loses safety as " * kappa * " grows."
+        ),
+        "The " * gamma * "(" * kappa * ") curve peaks at " * kappa^"*" *
+          " = 12/(12 + " * z[0.95]^2 * ") = 0.816; residual noise " *
+          sqrt(1 - kappa) * " shrinks."
+      ))
     ) +
     theme_bw(base_size = 11) +
     theme(panel.grid.minor = element_blank(), plot.caption = element_text(hjust = 0, size = 8.2))
@@ -158,17 +173,44 @@ make_fig3 <- function(lang) {
     labs(
       title = D("Patient risk within the calibration cycle (five problematic profiles)",
                 "Динамика риска пациента внутри калибровочного цикла (пять проблемных профилей)"),
-      subtitle = D("R(t | beta*t) = 1-Phi((TE_a-beta*t)/sigma_tot) + Phi((-TE_a-beta*t)/sigma_tot)\nsigma_tot = sqrt(sigma_rep^2 + u_cal^2 + sigma_lot^2)",
-                   "R(t | \u03b2t) = 1\u2212\u03a6((TE_a\u2212\u03b2t)/\u03c3_tot) + \u03a6((\u2212TE_a\u2212\u03b2t)/\u03c3_tot)\n\u03c3_tot = \u221a(\u03c3_rep\u00b2 + u_cal\u00b2 + \u03c3_lot\u00b2)"),
-      x = D("Normalised time in cycle t/T_cal", "Нормированное время в цикле t/T_cal"),
-      y = D("Risk P(|E| > TE_a)", "Риск P(|E| > TE_a)"),
-      caption = D(
-        "Horizontal dashed line: alpha = 0.05. Vertical dashed line: T_cal*/T_cal where peak risk reaches 5%.\nIn every profile peak risk (6.3-12.8%) exceeds 5% although U = 2u_c <= TE_a formally holds.",
-        "Штриховая горизонталь \u2014 \u03b1 = 0,05; штриховая вертикаль \u2014 T_cal*/T_cal, точка, где пиковый риск достигает 5%.\nВо всех профилях пиковый риск (6,3\u201312,8%) превышает 5%, хотя классический критерий U = 2u_c \u2264 TE_a формально выполняется.")
+      subtitle = bquote(atop(
+        R * "(" * t * " | " * beta * t * ")" * " = 1 - " * Phi *
+          "((" * TE[a] * " - " * beta * t * ")/" * sigma[tot] * ")" * " + " *
+          Phi * "((" * "-" * TE[a] * " - " * beta * t * ")/" * sigma[tot] * ")",
+        sigma[tot] * " = " * sqrt(sigma[rep]^2 + u[cal]^2 + sigma[lot]^2)
+      )),
+      x = bquote("Normalised time in cycle " * t * "/" * T[cal]),
+      y = bquote("Risk " * P * "(" * "|" * E * "|" * " > " * TE[a] * ")")
     ) +
     theme_bw(base_size = 11) +
     theme(panel.grid.minor = element_blank(), strip.text = element_text(face = "bold"),
           plot.caption = element_text(hjust = 0, size = 8.2))
+
+  legend <- ggplot() +
+    xlim(0, 1) + ylim(0, 1) +
+    annotate("text", x = 0.04, y = 0.97, hjust = 0, fontface = "bold", size = 2.9,
+             label = "Legend and notes") +
+    annotate("segment", x = 0.04, xend = 0.19, y = 0.86, yend = 0.86,
+             colour = "#1f618d", linewidth = 0.9) +
+    annotate("text", x = 0.23, y = 0.86, hjust = 0, size = 2.7,
+             label = expression("Risk trajectory " * R * "(" * t * " | " * beta * t * ")")) +
+    annotate("segment", x = 0.04, xend = 0.19, y = 0.75, yend = 0.75,
+             linetype = "dashed", colour = "grey25", linewidth = 0.45) +
+    annotate("text", x = 0.23, y = 0.75, hjust = 0, size = 2.7,
+             label = expression("5% threshold (" * alpha * " = 0.05)")) +
+    annotate("segment", x = 0.115, xend = 0.115, y = 0.60, yend = 0.70,
+             linetype = "dashed", colour = "#c0392b", linewidth = 0.45) +
+    annotate("text", x = 0.23, y = 0.65, hjust = 0, size = 2.7,
+             label = expression(T[cal]^"*" * "/" * T[cal] * " at " * R[peak] * " = 0.05")) +
+    annotate("text", x = 0.04, y = 0.46, hjust = 0, size = 2.7,
+             label = "Peak risk 6.3-12.8% exceeds 5% in all profiles,") +
+    annotate("text", x = 0.04, y = 0.36, hjust = 0, size = 2.7,
+             label = expression("although " * U * " = 2" * u[c] * " \u2264 " *
+                                  TE[a] * " formally holds.")) +
+    theme_void() +
+    theme(plot.background = element_rect(fill = "white", colour = "grey75", linewidth = 0.3))
+  p <- p + inset_element(legend, left = 0.53, bottom = 0.02, right = 0.99,
+                         top = 0.33, align_to = "panel")
   ggsave(.figure_path(sprintf("fig3_risk_five_analytes_%s.png", lang)), p,
          width = 9.6, height = 7.6, dpi = 300, bg = "white")
 }

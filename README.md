@@ -8,6 +8,7 @@ This repository contains the R code, parameter tables, derived results, and publ
 
 - R (tested with R 4.3.1; a recent R ≥ 4.0 is recommended)
 - `ggplot2` for plots
+- `patchwork` for the Figure 3 legend/notes inset
 - `foreign` (recommended, ships with R) or `haven` for reading the NHANES `.xpt` files
 - No internet access is required when the cached NHANES files in `data/nhanes_2017_2020/` are present
 
