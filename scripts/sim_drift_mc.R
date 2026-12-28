@@ -67,6 +67,7 @@
   }
   getwd()
 }
+source(file.path(.script_dir(), "_paths.R"))
 
 .is_scalar_number <- function(x) {
   is.numeric(x) && length(x) == 1L && is.finite(x)
@@ -760,19 +761,13 @@ assertions_enabled <- (N_years >= 200) &&
 # ===========================================================================
 # READ PARAMETERS
 # ===========================================================================
-params_candidates <- unique(c(
-  file.path(.script_dir(), "params_analytes.csv"),
-  file.path(getwd(), "params_analytes.csv")
-))
-params_path <- params_candidates[file.exists(params_candidates)]
-if (length(params_path) == 0L) {
-  stop(sprintf(
-    "Cannot find params_analytes.csv in: %s",
-    paste(params_candidates, collapse = " or ")
-  ), call. = FALSE)
+params_path <- .data_path("params_analytes.csv")
+if (!file.exists(params_path)) {
+  stop(sprintf("Cannot find params_analytes.csv at: %s", params_path), call. = FALSE)
 }
-params_path <- params_path[[1L]]
-out_dir <- dirname(params_path)
+out_dir <- .table_path()
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+dir.create(.figure_path(), recursive = TRUE, showWarnings = FALSE)
 
 params <- read.csv(
   params_path, stringsAsFactors = FALSE, fileEncoding = "UTF-8",
@@ -1205,7 +1200,7 @@ plot_obj <- ggplot2::ggplot() +
     panel.grid.minor = ggplot2::element_blank()
   )
 
-fig_file <- file.path(out_dir, "fig_drift_risk.png")
+fig_file <- .figure_path("fig_drift_risk.png")
 ggplot2::ggsave(
   filename = fig_file, plot = plot_obj, width = 10, height = 7.2,
   dpi = 300, bg = "white"

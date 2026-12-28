@@ -41,7 +41,7 @@ suppressPackageStartupMessages(library(ggplot2))
   getwd()
 }
 SCRIPT_DIR <- .script_dir()
-OUT_DIR <- SCRIPT_DIR
+source(file.path(SCRIPT_DIR, "_paths.R"))
 
 .cli_value <- function(name, default = NULL) {
   args <- commandArgs(trailingOnly = TRUE)
@@ -53,25 +53,15 @@ SCENARIO <- .cli_value("scenario", "problematic")
 FORCE_SYNTHETIC <- any(commandArgs(trailingOnly = TRUE) == "--force-synthetic")
 ALPHA_CRIT <- 0.05
 ACCEPT_PCT <- 100 * ALPHA_CRIT
-FIG_PATH <- file.path(OUT_DIR, "fig_clinical_misclassification_analytical.png")
-CSV_PATH <- file.path(OUT_DIR, "nhanes_clinical_analytical_results.csv")
+FIG_PATH <- .figure_path("fig_clinical_misclassification_analytical.png")
+CSV_PATH <- .table_path("nhanes_clinical_analytical_results.csv")
 
 .first_existing <- function(paths) {
   hit <- paths[file.exists(paths)]
   if (length(hit) == 0L) NA_character_ else hit[[1L]]
 }
-PARAMS_PATH <- .first_existing(c(
-  file.path(SCRIPT_DIR, "params_analytes.csv"),
-  file.path(getwd(), "params_analytes.csv")
-))
-DATA_DIR <- {
-  candidates <- unique(c(
-    file.path(SCRIPT_DIR, "data", "nhanes_2017_2020"),
-    file.path(getwd(), "data", "nhanes_2017_2020")
-  ))
-  existing <- candidates[dir.exists(candidates)]
-  if (length(existing) > 0L) existing[[1L]] else candidates[[1L]]
-}
+PARAMS_PATH <- .data_path("params_analytes.csv")
+DATA_DIR <- .data_path("nhanes_2017_2020")
 
 # ---------------------------------------------------------------------------
 # Parameters (same defaults / reader as the simulation script)

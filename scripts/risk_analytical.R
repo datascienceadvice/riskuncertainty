@@ -39,6 +39,7 @@
   }
   getwd()
 }
+source(file.path(.script_dir(), "_paths.R"))
 
 # Internal validation for the common model arguments.
 .validate_common <- function(sigma_rep, sigma_lot, lambda_lot, u_cal, TEa,
@@ -252,18 +253,10 @@ find_Tcal_star <- function(target_alpha, beta, sigma_rep, sigma_lot,
 # ===========================================================================
 # DEMONSTRATION
 # ===========================================================================
-params_candidates <- unique(c(
-  file.path(.script_dir(), "params_analytes.csv"),
-  file.path(getwd(), "params_analytes.csv")
-))
-params_path <- params_candidates[file.exists(params_candidates)]
-if (length(params_path) == 0L) {
-  stop(sprintf(
-    "Cannot find params_analytes.csv in: %s",
-    paste(params_candidates, collapse = " or ")
-  ), call. = FALSE)
+params_path <- .data_path("params_analytes.csv")
+if (!file.exists(params_path)) {
+  stop(sprintf("Cannot find params_analytes.csv at: %s", params_path), call. = FALSE)
 }
-params_path <- params_path[[1L]]
 
 params <- read.csv(
   params_path,

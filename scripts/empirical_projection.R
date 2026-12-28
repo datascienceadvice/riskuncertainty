@@ -29,6 +29,17 @@
 #   R_peak(B) = 1 - Phi((TE_a - B)/sigma_tot) + Phi((-TE_a - B)/sigma_tot)
 # and is reported for reference interval T_ref = 30 days: T* = T_ref*B*/B_max.
 # ============================================================================
+.script_dir <- function() {
+  args <- commandArgs(trailingOnly = FALSE)
+  file_arg <- grep("^--file=", args, value = TRUE)
+  if (length(file_arg) > 0L) {
+    return(dirname(normalizePath(sub("^--file=", "", file_arg[[1L]]),
+                                mustWork = FALSE)))
+  }
+  getwd()
+}
+source(file.path(.script_dir(), "_paths.R"))
+
 alpha <- 0.05
 T_ref <- 30
 
@@ -104,5 +115,7 @@ show <- data.frame(
   Rpeak0.5 = round(out$Rpeak_at_Tref_k0.5, 3)
 )
 print(show, row.names = FALSE, digits = 4)
-write.csv(out, "empirical_projection.csv", row.names = FALSE)
-cat("\nWritten empirical_projection.csv (corrected, percentage-only)\n")
+out_path <- .table_path("empirical_projection.csv")
+dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
+write.csv(out, out_path, row.names = FALSE)
+cat("\nWritten", out_path, "(corrected, percentage-only)\n")

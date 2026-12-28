@@ -22,9 +22,11 @@ suppressPackageStartupMessages(library(ggplot2))
   getwd()
 }
 DIR <- .script_dir()
+source(file.path(DIR, "_paths.R"))
 `%||%` <- function(a, b) if (is.null(a)) b else a
+dir.create(.figure_path(), recursive = TRUE, showWarnings = FALSE)
 
-params <- read.csv(file.path(DIR, "params_analytes.csv"), stringsAsFactors = FALSE)
+params <- read.csv(.data_path("params_analytes.csv"), stringsAsFactors = FALSE)
 prob <- params[params$scenario == "problematic", , drop = FALSE]
 
 risk_fun <- function(B, TEa, s) 1 - pnorm((TEa - B) / s) + pnorm((-TEa - B) / s)
@@ -32,8 +34,8 @@ risk_fun <- function(B, TEa, s) 1 - pnorm((TEa - B) / s) + pnorm((-TEa - B) / s)
 # ---------------------------------------------------------------- figure 1 ---
 make_fig1 <- function(lang) {
   D <- function(en, ru) if (lang == "ru") ru else en
-  prof <- read.csv(file.path(DIR, "mc_sodium_profile.csv"))
-  mcres <- read.csv(file.path(DIR, "mc_results.csv"), stringsAsFactors = FALSE)
+  prof <- read.csv(.table_path("mc_sodium_profile.csv"))
+  mcres <- read.csv(.table_path("mc_results.csv"), stringsAsFactors = FALSE)
   na <- prob[prob$analyte == "Sodium (Na)", , drop = FALSE]
   Tn <- na$T_cal; beta <- na$drift_beta; TEa <- na$TE_a
   stot <- sqrt(na$sigma_rep^2 + na$u_cal^2 + na$sigma_lot^2)
@@ -81,7 +83,7 @@ make_fig1 <- function(lang) {
     theme_bw(base_size = 11) +
     theme(legend.position = "bottom", strip.text = element_text(face = "bold"),
           panel.grid.minor = element_blank(), plot.caption = element_text(hjust = 0, size = 8.5))
-  ggsave(file.path(DIR, sprintf("fig1_risk_within_cycle_%s.png", lang)), p,
+  ggsave(.figure_path(sprintf("fig1_risk_within_cycle_%s.png", lang)), p,
          width = 10, height = 7.4, dpi = 300, bg = "white")
 }
 
@@ -116,7 +118,7 @@ make_fig2 <- function(lang) {
     ) +
     theme_bw(base_size = 11) +
     theme(panel.grid.minor = element_blank(), plot.caption = element_text(hjust = 0, size = 8.2))
-  ggsave(file.path(DIR, sprintf("fig2_nomogram_%s.png", lang)), p,
+  ggsave(.figure_path(sprintf("fig2_nomogram_%s.png", lang)), p,
          width = 9.2, height = 7.0, dpi = 300, bg = "white")
 }
 
@@ -167,14 +169,14 @@ make_fig3 <- function(lang) {
     theme_bw(base_size = 11) +
     theme(panel.grid.minor = element_blank(), strip.text = element_text(face = "bold"),
           plot.caption = element_text(hjust = 0, size = 8.2))
-  ggsave(file.path(DIR, sprintf("fig3_risk_five_analytes_%s.png", lang)), p,
+  ggsave(.figure_path(sprintf("fig3_risk_five_analytes_%s.png", lang)), p,
          width = 9.6, height = 7.6, dpi = 300, bg = "white")
 }
 
 # ---------------------------------------------------------------- figure 4 ---
 make_fig4 <- function(lang) {
   D <- function(en, ru) if (lang == "ru") ru else en
-  dat <- read.csv(file.path(DIR, "nhanes_clinical_analytical_results.csv"), stringsAsFactors = FALSE)
+  dat <- read.csv(.table_path("nhanes_clinical_analytical_results.csv"), stringsAsFactors = FALSE)
   dat$series <- ifelse(dat$analyte == "HbA1c",
                        ifelse(abs(dat$threshold - 5.7) < 1e-6, "HbA1c-prediabetes", "HbA1c-diabetes"),
                        ifelse(abs(dat$threshold - 60) < 1e-6, "eGFR-60", "eGFR-90"))
@@ -205,7 +207,7 @@ make_fig4 <- function(lang) {
     theme_bw(base_size = 11) +
     theme(legend.position = "bottom", legend.title = element_text(face = "bold"),
           panel.grid.minor = element_blank())
-  ggsave(file.path(DIR, sprintf("fig4_nhanes_misclassification_%s.png", lang)), p,
+  ggsave(.figure_path(sprintf("fig4_nhanes_misclassification_%s.png", lang)), p,
          width = 9.2, height = 6.4, dpi = 300, bg = "white")
 }
 
@@ -219,7 +221,7 @@ for (lang in c("en", "ru")) {
 
 # Additional copies for the submission package (kept under imrad/, which is
 # ignored by Git).  This runs in addition to the root-level figure outputs.
-submission_fig_dir <- file.path(DIR, "imrad", "submission", "figures")
+submission_fig_dir <- file.path(.project_root(), "imrad", "submission", "figures")
 dir.create(submission_fig_dir, recursive = TRUE, showWarnings = FALSE)
 figure_files <- c(
   "fig1_risk_within_cycle_en.png", "fig1_risk_within_cycle_ru.png",
@@ -228,7 +230,7 @@ figure_files <- c(
   "fig4_nhanes_misclassification_en.png", "fig4_nhanes_misclassification_ru.png"
 )
 for (f in figure_files) {
-  ok <- file.copy(file.path(DIR, f), file.path(submission_fig_dir, f),
+  ok <- file.copy(.figure_path(f), file.path(submission_fig_dir, f),
                   overwrite = TRUE)
   if (!ok) warning("Could not copy ", f, " to ", submission_fig_dir)
 }
