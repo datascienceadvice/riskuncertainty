@@ -216,4 +216,21 @@ for (lang in c("en", "ru")) {
   make_fig4(lang)
   cat("written figures for", lang, "\n")
 }
+
+# Additional copies for the submission package (kept under imrad/, which is
+# ignored by Git).  This runs in addition to the root-level figure outputs.
+submission_fig_dir <- file.path(DIR, "imrad", "submission", "figures")
+dir.create(submission_fig_dir, recursive = TRUE, showWarnings = FALSE)
+figure_files <- c(
+  "fig1_risk_within_cycle_en.png", "fig1_risk_within_cycle_ru.png",
+  "fig2_nomogram_en.png", "fig2_nomogram_ru.png",
+  "fig3_risk_five_analytes_en.png", "fig3_risk_five_analytes_ru.png",
+  "fig4_nhanes_misclassification_en.png", "fig4_nhanes_misclassification_ru.png"
+)
+for (f in figure_files) {
+  ok <- file.copy(file.path(DIR, f), file.path(submission_fig_dir, f),
+                  overwrite = TRUE)
+  if (!ok) warning("Could not copy ", f, " to ", submission_fig_dir)
+}
+cat("Copied", length(figure_files), "figure files to", submission_fig_dir, "\n")
 cat("Done.\n")
